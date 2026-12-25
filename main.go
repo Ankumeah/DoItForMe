@@ -1,9 +1,18 @@
 package main
 
 import (
-	"fmt"
+	"log"
 )
 
 func main() {
-	fmt.Println("Hello World!")
+	log.Println("Loading env")
+	LoadEnv()
+
+	log.Println("Getting slack conn")
+	GetConn()
+
+	log.Println("Setup done!")
+
+	go Conn.Client.Run() // TODO: Handle error
+	HandleMessages()
 }

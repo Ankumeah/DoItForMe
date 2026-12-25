@@ -1,5 +1,7 @@
 default: run
 
+set dotenv-filename := ".env"
+
 run:
   CGO_ENABLED=0 go run .
 
