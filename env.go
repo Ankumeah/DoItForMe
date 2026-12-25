@@ -1,25 +1,29 @@
 package main
 
 import (
+	"fmt"
 	"log"
 	"os"
+	"reflect"
 )
 
-var env = map[string]string{
-	"SLACK_BOT_TOKEN": "",
-	"SLACK_APP_TOKEN": "",
-}
-
 func LoadEnv() {
-	for e := range env {
-		_e, ok := os.LookupEnv(e)
+	t := reflect.TypeOf(Env)
+	v := reflect.ValueOf(&Env).Elem()
+
+	for i := 0; i < t.NumField(); i++ {
+		field := t.Field(i)
+		envName, ok := field.Tag.Lookup("env")
 		if !ok {
-			log.Fatalf("Error: env var %s unset. Exiting\n", e)
+			log.Fatalf("Error: env name for %s unset. Exiting\n", field.Name)
+		}
+		envValue, ok := os.LookupEnv(envName)
+		if !ok {
+			log.Fatalf("Error: env var %s unset. Exiting\n", envName)
 		}
 
-		env[e] = _e
+		v.Field(i).SetString(envValue)
 	}
 
-	Env.SlackAppToken = env["SLACK_APP_TOKEN"]
-	Env.SlackBotToken = env["SLACK_BOT_TOKEN"]
+	fmt.Println(Env)
 }

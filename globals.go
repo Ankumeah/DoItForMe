@@ -8,8 +8,8 @@ import (
 )
 
 var Env = struct {
-	SlackBotToken string
-	SlackAppToken string
+	SlackBotToken string `env:"SLACK_BOT_TOKEN"`
+	SlackAppToken string `env:"SLACK_APP_TOKEN"`
 }{}
 
 var Conn = struct {
