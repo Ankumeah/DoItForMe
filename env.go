@@ -24,6 +24,4 @@ func LoadEnv() {
 
 		v.Field(i).SetString(envValue)
 	}
-
-	fmt.Println(Env)
 }
