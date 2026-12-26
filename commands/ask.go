@@ -7,12 +7,21 @@ import (
 	"io"
 	"net/http"
 	"strings"
+	//	"time"
 
 	"github.com/slack-go/slack"
 	"github.com/slack-go/slack/slackevents"
 
 	"github.com/Ankumeah/DoItForMe/state"
 )
+
+//type askCmdMsg struct {
+//  Role string `json:"role"`
+//  Message string `json:"message"`
+//  Time time.Time `json:"time"`
+//}
+//
+//var askCmdHist = map[string]askCmdMsg{}
 
 type AskCmd struct {
 	Event  *slackevents.AppMentionEvent
@@ -21,7 +30,7 @@ type AskCmd struct {
 
 func (c *AskCmd) Parse(e *slackevents.AppMentionEvent, opts []string) error {
 	c.Event = e
-	c.Prompt = strings.Join(opts, "")
+	c.Prompt = strings.Join(opts, " ")
 
 	if len(c.Prompt) < 1 {
 		return errors.New("Prompt cant be empty")
