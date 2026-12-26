@@ -1,4 +1,4 @@
-package main
+package state
 
 // b-bUt GoLBaLs baD!!@ sybau
 

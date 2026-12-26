@@ -4,11 +4,13 @@ import (
 	"log"
 	"os"
 	"reflect"
+
+	"github.com/Ankumeah/DoItForMe/state"
 )
 
 func LoadEnv() {
-	t := reflect.TypeOf(Env)
-	v := reflect.ValueOf(&Env).Elem()
+	t := reflect.TypeOf(state.Env)
+	v := reflect.ValueOf(&state.Env).Elem()
 
 	for i := 0; i < t.NumField(); i++ {
 		field := t.Field(i)

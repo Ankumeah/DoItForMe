@@ -1,16 +1,18 @@
 package main
 
 import (
-	"fmt"
 	"log"
 	"strings"
 
 	"github.com/slack-go/slack/slackevents"
 	"github.com/slack-go/slack/socketmode"
+
+	"github.com/Ankumeah/DoItForMe/commands"
+	"github.com/Ankumeah/DoItForMe/state"
 )
 
 func HandleMessages() {
-	for e := range Conn.Client.Events {
+	for e := range state.Conn.Client.Events {
 		switch e.Type {
 		case socketmode.EventTypeEventsAPI:
 			payload, ok := e.Data.(slackevents.EventsAPIEvent)
@@ -18,7 +20,7 @@ func HandleMessages() {
 				continue
 			}
 
-			Conn.Client.Ack(*e.Request)
+			state.Conn.Client.Ack(*e.Request)
 
 			if payload.Type != slackevents.CallbackEvent {
 				continue
@@ -26,47 +28,62 @@ func HandleMessages() {
 
 			switch e := payload.InnerEvent.Data.(type) {
 			case *slackevents.AppMentionEvent:
-				HandleMention(e)
+				if err := ParseMention(e).Handle(); err != nil {
+					log.Printf("Error haandling mention: %v\n", err)
+				}
 			}
 		}
 	}
 }
 
-func HandleMention(e *slackevents.AppMentionEvent) {
-	fmt.Println(e.Text)
-	if err := parseMention(e).Handle(); err != nil {
-		log.Printf("Error haandling mention: %v\n", err)
-	}
-}
-
-func parseMention(e *slackevents.AppMentionEvent) Cmd {
-	i := strings.Index(e.Text, BotMention)
+func ParseMention(e *slackevents.AppMentionEvent) commands.Cmd {
+	i := strings.Index(e.Text, state.BotMention)
 	if i < 0 {
 		log.Println("BotMention not in mentined message. Bot is probably incorrectly set up")
-		return &ErrCmd{e, "BotMention not in mentined message. Bot is probably incorrectly set up"}
+		return &commands.ErrCmd{
+			Event:   e,
+			Message: "BotMention not in mentioned message. Bot is probably incorrectly set up",
+		}
 	}
 
-	i += len(BotMention)
+	i += len(state.BotMention)
 	if i >= len(e.Text) {
-		return &ErrCmd{e, "Empty mention"}
+		return &commands.ErrCmd{
+			Event:   e,
+			Message: "Empty mention",
+		}
 	}
 
 	end := len(e.Text)
-	if foundEnd := strings.Index(e.Text, CmdEndToken); foundEnd >= 0 {
+	if foundEnd := strings.Index(e.Text, state.CmdEndToken); foundEnd >= 0 {
 		if foundEnd > i {
 			end = foundEnd
 		}
 	}
 
 	cmdOpts := strings.Fields(e.Text[i:end])
-	cmdFunc, ok := Commands[cmdOpts[0]]
+	if len(cmdOpts) < 1 {
+		return &commands.ErrCmd{
+			Event:   e,
+			Message: "No command given",
+		}
+	}
+	cmdFunc, ok := commands.Commands[strings.ToLower(cmdOpts[0])]
 	if !ok {
-		cmdFunc = func() Cmd { return &ErrCmd{e, "Unknown command"} }
+		cmdFunc = func() commands.Cmd {
+			return &commands.ErrCmd{
+				Event:   e,
+				Message: "Unknown command",
+			}
+		}
 	}
 
 	cmd := cmdFunc()
 	if err := cmd.Parse(e, cmdOpts[1:]); err != nil {
-		cmd = &ErrCmd{e, err.Error()}
+		cmd = &commands.ErrCmd{
+			Event:   e,
+			Message: err.Error(),
+		}
 	}
 
 	return cmd

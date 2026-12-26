@@ -2,6 +2,8 @@ package main
 
 import (
 	"log"
+
+	"github.com/Ankumeah/DoItForMe/state"
 )
 
 func main() {
@@ -13,6 +15,6 @@ func main() {
 
 	log.Println("Setup done!")
 
-	go Conn.Client.Run() // TODO: Handle error
+	go state.Conn.Client.Run() // TODO: Handle error
 	HandleMessages()
 }

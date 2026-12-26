@@ -5,19 +5,21 @@ import (
 
 	"github.com/slack-go/slack"
 	"github.com/slack-go/slack/socketmode"
+
+	"github.com/Ankumeah/DoItForMe/state"
 )
 
 func GetConn() {
-	Conn.Api = slack.New(
-		Env.SlackBotToken,
-		slack.OptionAppLevelToken(Env.SlackAppToken),
+	state.Conn.Api = slack.New(
+		state.Env.SlackBotToken,
+		slack.OptionAppLevelToken(state.Env.SlackAppToken),
 	)
-	Conn.Client = socketmode.New(Conn.Api)
+	state.Conn.Client = socketmode.New(state.Conn.Api)
 
-	auth, err := Conn.Api.AuthTest()
+	auth, err := state.Conn.Api.AuthTest()
 	if err != nil {
 		log.Fatalf("Error in slack api auth: %v\n", err)
 	}
 
-	BotMention = "<@" + auth.UserID + ">"
+	state.BotMention = "<@" + auth.UserID + ">"
 }
