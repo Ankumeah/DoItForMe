@@ -7,6 +7,9 @@ import (
 )
 
 func main() {
+	log.Println("Setting up logger")
+	SetupLogger()
+
 	log.Println("Loading env")
 	LoadEnv()
 

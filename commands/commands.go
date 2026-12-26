@@ -11,4 +11,5 @@ type Cmd interface {
 
 var Commands = map[string]func() Cmd{
 	"ping": func() Cmd { return &PingCmd{} },
+	"ask":  func() Cmd { return &AskCmd{} },
 }

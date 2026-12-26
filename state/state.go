@@ -1,8 +1,14 @@
 package state
 
-// b-bUt GoLBaLs baD!!@ sybau
+// Is this a horrible way to manage state?
+// Yes
+// Do I care?
+// No
 
 import (
+	"net/http"
+	"time"
+
 	"github.com/slack-go/slack"
 	"github.com/slack-go/slack/socketmode"
 )
@@ -14,9 +20,12 @@ var BotMention = ""
 var Env = struct {
 	SlackBotToken string `env:"SLACK_BOT_TOKEN"`
 	SlackAppToken string `env:"SLACK_APP_TOKEN"`
+	AIToken       string `env:"AI_TOKEN"`
 }{}
 
 var Conn = struct {
 	Api    *slack.Client
 	Client *socketmode.Client
 }{}
+
+var HTTPClient = http.Client{Timeout: time.Minute * 1}
