@@ -1,13 +1,15 @@
 package commands
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"strings"
-	//	"time"
+	"sync"
+	"time"
 
 	"github.com/slack-go/slack"
 	"github.com/slack-go/slack/slackevents"
@@ -15,17 +17,68 @@ import (
 	"github.com/Ankumeah/DoItForMe/state"
 )
 
-//type askCmdMsg struct {
-//  Role string `json:"role"`
-//  Message string `json:"message"`
-//  Time time.Time `json:"time"`
-//}
-//
-//var askCmdHist = map[string]askCmdMsg{}
+type askCmdMsg struct {
+	Role    string    `json:"role"`
+	Message string    `json:"message"`
+	Time    time.Time `json:"time"`
+}
+
+var askCmdHist = map[string][]askCmdMsg{}
+var askCmdMU = sync.Mutex{}
+
+func askCmdAddPrompt(user string, role string, prompt string) string {
+	askCmdMU.Lock()
+	defer askCmdMU.Unlock()
+
+	askCmdHist[user] = append(askCmdHist[user], askCmdMsg{
+		Role:    role,
+		Message: prompt,
+		Time:    time.Now(),
+	})
+
+	return prompt
+}
+
+func askCmdGetPrompt(user string, prompt string) string {
+	askCmdAddPrompt(user, "user", prompt)
+
+	// We ignore the error cus nothing here is unmarshalable (for now)
+	hist, _ := json.Marshal(askCmdHist[user])
+
+	return string(hist)
+}
 
 type AskCmd struct {
 	Event  *slackevents.AppMentionEvent
 	Prompt string
+}
+
+func init() {
+	go func() {
+		for {
+			select {
+			case <-time.Tick(time.Minute * 5):
+				func() {
+					askCmdMU.Lock()
+					defer askCmdMU.Unlock()
+
+					for user, msgs := range askCmdHist {
+						for i, msg := range msgs {
+							if msg.Time.Add(time.Minute * 5).Before(time.Now()) {
+								msgs = append(msgs[:i], msgs[i+1:]...)
+							} else {
+								break
+							}
+						}
+
+						if len(msgs) < 1 {
+							delete(askCmdHist, user)
+						}
+					}
+				}()
+			}
+		}
+	}()
 }
 
 func (c *AskCmd) Parse(e *slackevents.AppMentionEvent, opts []string) error {
@@ -40,7 +93,7 @@ func (c *AskCmd) Parse(e *slackevents.AppMentionEvent, opts []string) error {
 }
 
 func (c *AskCmd) Handle() error {
-	resp, err := askCmdCallAiAPI(c.Prompt)
+	resp, err := askCmdCallAiAPI(c.Event.User, c.Prompt)
 	if err != nil {
 		return err
 	}
@@ -56,25 +109,35 @@ func (c *AskCmd) Handle() error {
 	return err
 }
 
-func askCmdCallAiAPI(prompt string) (string, error) {
-	body := strings.NewReader(
-		fmt.Sprintf(`
-      {
-        "model": "openrouter/free",
-        "messages": [
-          {
-            "role": "user",
-            "content": "%s"
-          }
-        ]
-      }
-    `, prompt),
+func askCmdCallAiAPI(user string, prompt string) (string, error) {
+	buf := bytes.NewBuffer(nil)
+
+	// Prepare to burn your eyes
+	_ = json.NewEncoder(buf).Encode( // Ignore error for same reason as above
+		struct {
+			Model    string `json:"model"`
+			Messages []struct {
+				Role    string `json:"role"`
+				Content string `json:"content"`
+			} `json:"messages"`
+		}{
+			"openrouter/free",
+			[]struct {
+				Role    string `json:"role"`
+				Content string `json:"content"`
+			}{
+				{
+					Role:    "user",
+					Content: askCmdGetPrompt(user, prompt),
+				},
+			},
+		},
 	)
 
 	req, err := http.NewRequest(
 		http.MethodPost,
 		"https://openrouter.ai/api/v1/chat/completions",
-		body,
+		buf,
 	)
 	if err != nil {
 		return "", err
@@ -115,5 +178,5 @@ func askCmdCallAiAPI(prompt string) (string, error) {
 		return "", errors.New("AI api returned no choices")
 	}
 
-	return data.Choices[0].Message.Content, nil
+	return askCmdAddPrompt(user, "AI", data.Choices[0].Message.Content), nil
 }
