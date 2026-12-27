@@ -8,7 +8,8 @@ import (
 
 func main() {
 	log.Println("Setting up logger")
-	SetupLogger()
+	closeLogFile := SetupLogger()
+	defer closeLogFile()
 
 	log.Println("Loading env")
 	LoadEnv()

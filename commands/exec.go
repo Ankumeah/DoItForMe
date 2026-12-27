@@ -9,9 +9,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Ankumeah/DoItForMe/state"
 	"github.com/slack-go/slack"
 	"github.com/slack-go/slack/slackevents"
+
+	"github.com/Ankumeah/DoItForMe/state"
 )
 
 // NOTE
