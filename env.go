@@ -19,8 +19,12 @@ func LoadEnv() {
 			log.Fatalf("Error: env name for %s unset. Exiting\n", field.Name)
 		}
 		envValue, ok := os.LookupEnv(envName)
+		envDefault, okDefault := field.Tag.Lookup("default")
 		if !ok {
-			log.Fatalf("Error: env var %s unset. Exiting\n", envName)
+			if !okDefault {
+				log.Fatalf("Error: env var %s unset. Exiting\n", envName)
+			}
+			envValue = envDefault
 		}
 
 		v.Field(i).SetString(envValue)

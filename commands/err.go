@@ -14,7 +14,7 @@ type ErrCmd struct {
 	Message string
 }
 
-func (c *ErrCmd) Parse(e *slackevents.AppMentionEvent, opts []string) error { return nil }
+func (c *ErrCmd) Parse(e *slackevents.AppMentionEvent, opts string) error { return nil }
 
 func (c *ErrCmd) Handle() error {
 	_, _, err := state.Conn.Api.PostMessage(

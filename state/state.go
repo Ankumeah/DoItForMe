@@ -21,6 +21,7 @@ var Env = struct {
 	SlackBotToken string `env:"SLACK_BOT_TOKEN"`
 	SlackAppToken string `env:"SLACK_APP_TOKEN"`
 	AIToken       string `env:"AI_TOKEN"`
+	ExecWhitelist string `env:"EXEC_WHITELIST" default:""`
 }{}
 
 var Conn = struct {

@@ -61,7 +61,8 @@ func ParseMention(e *slackevents.AppMentionEvent) commands.Cmd {
 		}
 	}
 
-	cmdOpts := strings.Fields(e.Text[i:end])
+	cmdRaw := e.Text[i:end]
+	cmdOpts := strings.Fields(cmdRaw)
 	if len(cmdOpts) < 1 {
 		return &commands.ErrCmd{
 			Event:   e,
@@ -78,8 +79,13 @@ func ParseMention(e *slackevents.AppMentionEvent) commands.Cmd {
 		}
 	}
 
+	cmdStr := ""
+	if len(cmdOpts) > 1 {
+		cmdStr = cmdRaw[strings.Index(cmdRaw, cmdOpts[1]):]
+	}
+
 	cmd := cmdFunc()
-	if err := cmd.Parse(e, cmdOpts[1:]); err != nil {
+	if err := cmd.Parse(e, cmdStr); err != nil {
 		cmd = &commands.ErrCmd{
 			Event:   e,
 			Message: err.Error(),

@@ -5,11 +5,8 @@ import (
 )
 
 type Cmd interface {
-	Parse(e *slackevents.AppMentionEvent, opts []string) error
+	Parse(e *slackevents.AppMentionEvent, opts string) error
 	Handle() error
 }
 
-var Commands = map[string]func() Cmd{
-	"ping": func() Cmd { return &PingCmd{} },
-	"ask":  func() Cmd { return &AskCmd{} },
-}
+var Commands = map[string]func() Cmd{}

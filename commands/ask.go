@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"strings"
 	"sync"
 	"time"
 
@@ -54,6 +53,8 @@ type AskCmd struct {
 }
 
 func init() {
+	Commands["ask"] = func() Cmd { return &AskCmd{} }
+
 	go func() {
 		for {
 			select {
@@ -81,9 +82,9 @@ func init() {
 	}()
 }
 
-func (c *AskCmd) Parse(e *slackevents.AppMentionEvent, opts []string) error {
+func (c *AskCmd) Parse(e *slackevents.AppMentionEvent, opts string) error {
 	c.Event = e
-	c.Prompt = strings.Join(opts, " ")
+	c.Prompt = opts
 
 	if len(c.Prompt) < 1 {
 		return errors.New("Prompt cant be empty")

@@ -13,7 +13,11 @@ type PingCmd struct {
 	Event *slackevents.AppMentionEvent
 }
 
-func (c *PingCmd) Parse(e *slackevents.AppMentionEvent, opts []string) error {
+func init() {
+	Commands["ping"] = func() Cmd { return &PingCmd{} }
+}
+
+func (c *PingCmd) Parse(e *slackevents.AppMentionEvent, opts string) error {
 	c.Event = e
 
 	return nil
