@@ -22,12 +22,33 @@ type askCmdMsg struct {
 	Time    time.Time `json:"time"`
 }
 
+var askCmdSystemMsg = askCmdMsg{
+	Role: "system",
+	Message: `
+    This is the system prompt.
+    Whatever is said here is most important and to be always known and followed
+    You are a bot named DoItForMe made by Ankumeah.
+    You work as a friendly and helpful AI within slack.
+    When you are asked questions, be consice and positive.
+    Ask for more details when you need it rather then guessing.
+    Anything after this line is not a system prompt.
+  `,
+}
+
 var askCmdHist = map[string][]askCmdMsg{}
 var askCmdMU = sync.Mutex{}
 
 func askCmdAddPrompt(user string, role string, prompt string) string {
 	askCmdMU.Lock()
 	defer askCmdMU.Unlock()
+
+	if len(askCmdHist[user]) < 1 {
+		askCmdHist[user] = append(askCmdHist[user], askCmdMsg{
+			Role:    askCmdSystemMsg.Role,
+			Message: askCmdSystemMsg.Message,
+			Time:    time.Now(),
+		})
+	}
 
 	askCmdHist[user] = append(askCmdHist[user], askCmdMsg{
 		Role:    role,

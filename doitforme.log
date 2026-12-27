@@ -1,0 +1,4 @@
+2026/12/28 00:31:20 main.go:14: Loading env
+2026/12/28 00:31:20 main.go:17: Getting slack conn
+2026/12/28 00:31:20 main.go:20: Setup done!
+2026/12/28 00:31:30 exec.go:40: exec command enabled. Make sure you know what you are doing
