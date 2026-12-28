@@ -19,7 +19,13 @@ type RemindCmd struct {
 }
 
 func init() {
-	Commands["remind"] = func() Cmd { return &RemindCmd{} }
+	Commands["remind"] = func() CmdEntry {
+		return CmdEntry{
+			Cmd:   &RemindCmd{},
+			Usage: "<after (use go's time.ParseDuration format)> [message]",
+			Desp:  "Reminds you to do something",
+		}
+	}
 }
 
 func (c *RemindCmd) Parse(e *slackevents.AppMentionEvent, opts string) error {

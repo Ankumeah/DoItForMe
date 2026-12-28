@@ -4,6 +4,7 @@ DoItForMe is a small convenience bot there to help
 you with small tasks ritgh on slack
 
 ## What it can do
+- `help`: Prints all commands
 - `ping`: Just replies with `PONG!`
 - `ask <prompt>`: Asks AI and replies (has per user history of up to last 5 mins)
 - `exec <cmd>`: Executes a command on the host (exec whitelist must be set) and replies with the output

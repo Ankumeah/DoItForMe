@@ -9,4 +9,10 @@ type Cmd interface {
 	Handle() error
 }
 
-var Commands = map[string]func() Cmd{}
+type CmdEntry struct {
+	Cmd   Cmd
+	Usage string
+	Desp  string
+}
+
+var Commands = map[string]func() CmdEntry{}

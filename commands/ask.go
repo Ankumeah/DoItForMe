@@ -74,7 +74,13 @@ type AskCmd struct {
 }
 
 func init() {
-	Commands["ask"] = func() Cmd { return &AskCmd{} }
+	Commands["ask"] = func() CmdEntry {
+		return CmdEntry{
+			Cmd:   &AskCmd{},
+			Usage: "<prompt>",
+			Desp:  "Ask an AI (history up to 5 mins)",
+		}
+	}
 
 	go func() {
 		for {

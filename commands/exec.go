@@ -39,7 +39,13 @@ func init() {
 		if state.Env.ExecWhitelist != "" {
 			log.Println("exec command enabled. Make sure you know what you are doing")
 
-			Commands["exec"] = func() Cmd { return &ExecCmd{} }
+			Commands["exec"] = func() CmdEntry {
+				return CmdEntry{
+					Cmd:   &ExecCmd{},
+					Usage: "<cmd>",
+					Desp:  "Execute a command on the host (whitelisted)",
+				}
+			}
 
 			for user := range strings.SplitSeq(state.Env.ExecWhitelist, ",") {
 				execCmdWhitelist[user] = struct{}{}

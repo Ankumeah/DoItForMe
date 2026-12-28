@@ -73,10 +73,12 @@ func ParseMention(e *slackevents.AppMentionEvent) commands.Cmd {
 	}
 	cmdFunc, ok := commands.Commands[strings.ToLower(cmdOpts[0])]
 	if !ok {
-		cmdFunc = func() commands.Cmd {
-			return &commands.ErrCmd{
-				Event:   e,
-				Message: "Unknown command",
+		cmdFunc = func() commands.CmdEntry {
+			return commands.CmdEntry{
+				Cmd: &commands.ErrCmd{
+					Event:   e,
+					Message: "Unknown command",
+				},
 			}
 		}
 	}
@@ -86,7 +88,7 @@ func ParseMention(e *slackevents.AppMentionEvent) commands.Cmd {
 		cmdStr = cmdRaw[strings.Index(cmdRaw, cmdOpts[1]):]
 	}
 
-	cmd := cmdFunc()
+	cmd := cmdFunc().Cmd
 	if err := cmd.Parse(e, cmdStr); err != nil {
 		cmd = &commands.ErrCmd{
 			Event:   e,
