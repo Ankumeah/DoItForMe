@@ -8,8 +8,8 @@ permissions:
   contents: write
 
 jobs:
-  release-linux:
-    name: Release Linux
+  release:
+    name: Release
     runs-on: ubuntu-22.04
 
     steps:
@@ -25,7 +25,7 @@ jobs:
       - name: Compile binary
         run: |
           mkdir -p build
-          for os in "linux windows darwin"; do
+          for os in linux windows darwin; do
             name=${os}
             if [ "$name" = "windows" ]; then
               name="${name}.exe"
