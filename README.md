@@ -1,7 +1,7 @@
 # DoItForMe
 
 DoItForMe is a small convenience bot there to help
-you with small tasks ritgh on slack
+you with small tasks right on slack
 
 ## What it can do
 - `help`: Prints all commands
@@ -32,6 +32,8 @@ CGO_ENABLED=0 go build \
   -ldflags='-s -w' \
   -o difm \
   .
+
+export $(cat env.example)
 
 ./difm
 ```
