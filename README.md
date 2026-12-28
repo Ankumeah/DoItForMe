@@ -7,6 +7,7 @@ you with small tasks ritgh on slack
 - `ping`: Just replies with `PONG!`
 - `ask <prompt>`: Asks AI and replies (has per user history of up to last 5 mins)
 - `exec <cmd>`: Executes a command on the host (exec whitelist must be set) and replies with the output
+- `remind <time> [message]`: Pings you back in `time` (represented in [go's time.ParseDuration format](https://pkg.go.dev/time#ParseDuration)) with `message`
 
 ## How to run these commands?
 Mention the bot in your message and anything from after

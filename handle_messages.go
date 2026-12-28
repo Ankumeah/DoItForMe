@@ -28,9 +28,11 @@ func HandleMessages() {
 
 			switch e := payload.InnerEvent.Data.(type) {
 			case *slackevents.AppMentionEvent:
-				if err := ParseMention(e).Handle(); err != nil {
-					log.Printf("Error handling mention: %v\n", err)
-				}
+				go func() {
+					if err := ParseMention(e).Handle(); err != nil {
+						log.Printf("Error handling mention: %v\n", err)
+					}
+				}()
 			}
 		}
 	}
